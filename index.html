@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عصير القصب - حساب السعرات والماكروز</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* أنماط CSS متطابقة مع القوالب السابقة */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 550px;
+            width: 90%;
+            margin-top: 50px;
+            text-align: center;
+            direction: rtl;
+        }
+        h1 {
+            color: #4CAF50;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        h1 span {
+            font-size: 1.2em;
+        }
+        .section {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+        }
+        .section-title {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option-button {
+            background-color: #e0e0e0;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            color: #555;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .option-button:hover {
+            background-color: #d0d0d0;
+        }
+        .option-button.active {
+            background-color: #4CAF50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+            transform: translateY(-2px);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            color: #555;
+            text-align: right;
+        }
+        .input-group input[type="number"] {
+            width: calc(100% - 20px);
+            padding: 12px 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: right;
+            -moz-appearance: textfield;
+        }
+        .input-group input[type="number"]::-webkit-outer-spin-button,
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .result-box {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+        .result-box .label {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .result-box .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #388E3C;
+        }
+        .result-box .unit {
+            font-size: 0.9em;
+            color: #777;
+        }
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .macro-item {
+            background-color: #dcedc8;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .macro-item .label {
+            font-size: 0.8em;
+            color: #555;
+            margin-bottom: 3px;
+        }
+        .macro-item .value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+        .disclaimer {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px dashed #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span>🥤</span> عصير القصب</h1>
+
+        <div class="section">
+            <div class="section-title">نوع العصير</div>
+            <div class="options-grid" id="typeOptions" style="display: none;">
+                <button class="option-button active" data-type="pure">طبيعي</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">الكمية</div>
+            <div class="options-grid" id="unitOptions">
+                <button class="option-button active" data-unit="ml">مليلتر</button>
+                <button class="option-button" data-unit="cup">كوب (250 مل)</button>
+            </div>
+            <div class="input-group">
+                <label for="quantityInput">أدخل الكمية (بالمليلتر):</label>
+                <input type="number" id="quantityInput" value="250" min="0">
+            </div>
+        </div>
+
+        <div class="section results-section">
+            <div class="section-title">القيم الغذائية</div>
+            <div class="result-box">
+                <div class="label">السعرات الحرارية</div>
+                <div class="value" id="caloriesValue">0</div>
+                <div class="unit">سعرة</div>
+            </div>
+            <div class="result-box">
+                <div class="label">الماكروز</div>
+                <div class="macros-grid">
+                    <div class="macro-item">
+                        <div class="label">البروتين</div>
+                        <div class="value" id="proteinValue">0</div>
+                        <div class="unit">جرام</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="label">الكربوهيدرات</div>
+                        <div class="value" id="carbsValue">0</div>
+                        <div class="unit">جرام</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="label">الدهون</div>
+                        <div class="value" id="fatValue">0</div>
+                        <div class="unit">جرام</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="disclaimer">
+            * هذه القيم تقديرية وتستند إلى بيانات عامة لعصير القصب. القيم الفعلية قد تختلف قليلاً.
+        </p>
+    </div>
+
+    <script>
+        const foodData = {
+            pure: { // عصير القصب الطبيعي لكل 100 مل
+                calories: 70,
+                protein: 0,
+                carbs: 18,
+                total_fat: 0
+            }
+        };
+
+        const unitConversions = {
+            ml: 1,
+            cup: 250 // كوب متوسط الحجم ~250 مل
+        };
+
+        const typeButtons = document.querySelectorAll('#typeOptions .option-button');
+        const unitButtons = document.querySelectorAll('#unitOptions .option-button');
+        const quantityInput = document.getElementById('quantityInput');
+        const quantityLabel = document.querySelector('.input-group label');
+        
+        const caloriesValue = document.getElementById('caloriesValue');
+        const proteinValue = document.getElementById('proteinValue');
+        const carbsValue = document.getElementById('carbsValue');
+        const fatValue = document.getElementById('fatValue');
+
+        let currentFoodType = 'pure';
+        let currentUnit = 'ml';
+
+        function updateQuantityLabel() {
+            let labelText = 'أدخل الكمية:';
+            if (currentUnit === 'ml') {
+                labelText = 'أدخل الكمية (بالمليلتر):';
+            } else if (currentUnit === 'cup') {
+                labelText = 'أدخل عدد الأكواب:';
+            }
+            quantityLabel.textContent = labelText;
+        }
+
+        function updateDefaultQuantityInput() {
+            if (currentUnit === 'ml') {
+                quantityInput.value = '250';
+            } else if (currentUnit === 'cup') {
+                quantityInput.value = '1';
+            }
+        }
+
+        function updateNutritionValues() {
+            let inputQuantity = parseFloat(quantityInput.value);
+            if (isNaN(inputQuantity) || inputQuantity <= 0) {
+                caloriesValue.textContent = '0';
+                proteinValue.textContent = '0';
+                carbsValue.textContent = '0';
+                fatValue.textContent = '0';
+                return;
+            }
+
+            let quantityInMl;
+            if (currentUnit === 'ml') {
+                quantityInMl = inputQuantity;
+            } else { // 'cup'
+                quantityInMl = inputQuantity * unitConversions.cup;
+            }
+            
+            const selectedFood = foodData[currentFoodType]; 
+
+            caloriesValue.textContent = ((selectedFood.calories / 100) * quantityInMl).toFixed(1);
+            proteinValue.textContent = ((selectedFood.protein / 100) * quantityInMl).toFixed(1);
+            carbsValue.textContent = ((selectedFood.carbs / 100) * quantityInMl).toFixed(1);
+            fatValue.textContent = ((selectedFood.total_fat / 100) * quantityInMl).toFixed(1);
+        }
+
+        typeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                typeButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentFoodType = button.dataset.type;
+                updateNutritionValues();
+            });
+        });
+
+        unitButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                unitButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentUnit = button.dataset.unit;
+                updateQuantityLabel();
+                updateDefaultQuantityInput();
+                updateNutritionValues();
+            });
+        });
+
+        quantityInput.addEventListener('input', updateNutritionValues);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('#unitOptions .option-button[data-unit="ml"]').click();
+            updateNutritionValues();
+        });
+    </script>
+</body>
+</html>
